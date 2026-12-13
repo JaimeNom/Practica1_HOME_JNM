@@ -1,10 +1,11 @@
-﻿using MySql.Data.MySqlClient;
+﻿using System;
+using System.Collections.Generic;
+using MySql.Data.MySqlClient;
 
 namespace Practica1_JNM
 {
     public static class DatabaseHelper
     {
-        // Cambia TU_CONTRASEÑA_ROOT por la contraseña que pusiste para root en MySQL
         private const string ConnectionString =
             "Server=localhost;Port=3306;Database=catalogo_videojuegos;Uid=root;Pwd=root;";
 
@@ -56,9 +57,34 @@ namespace Practica1_JNM
             }
             catch (MySqlException ex) when (ex.Number == 1062)
             {
-                // Error 1062: Entrada duplicada en columna UNIQUE (nombre_usuario)
                 return false;
             }
+        }
+
+        public static List<Juego> ObtenerJuegos()
+        {
+            List<Juego> lista = new List<Juego>();
+
+            using var conn = GetConnection();
+            conn.Open();
+
+            const string sql = "SELECT id, titulo, plataforma, precio, caratula_url FROM Juegos ORDER BY id ASC;";
+            using var cmd = new MySqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                lista.Add(new Juego
+                {
+                    Id = reader.GetInt32("id"),
+                    Titulo = reader.GetString("titulo"),
+                    Plataforma = reader.GetString("plataforma"),
+                    Precio = reader.GetDecimal("precio"),
+                    CaratulaUrl = reader.GetString("caratula_url")
+                });
+            }
+
+            return lista;
         }
     }
 }

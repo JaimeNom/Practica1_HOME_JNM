@@ -1,9 +1,10 @@
 ﻿<Window x:Class="Practica1_JNM.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Portal de Videojuegos - Home" Height="600" Width="900"
+        Title="Portal de Videojuegos - Home" Height="680" Width="1020"
         WindowStartupLocation="CenterScreen"
-        Background="#0B0F17">
+        Background="#0B0F17"
+        Closing="Window_Closing">
 
     <Window.Resources>
         <Style x:Key="HeaderNavItem" TargetType="Button">
@@ -83,8 +84,19 @@
                     <Button Content="SOPORTE" Style="{StaticResource HeaderNavItem}"/>
                 </StackPanel>
 
-                <!-- PERFIL Y BOTÓN CERRAR SESIÓN (AQUÍ ESTÁ LA ADAPTACIÓN) -->
+                <!-- CARRITO + PERFIL + CERRAR SESIÓN -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <!-- Botón Carrito con contador y total -->
+                    <Button x:Name="btnVerCarrito" Background="#0F2847" BorderBrush="#38BDF8" BorderThickness="1"
+                            Padding="12,6" Margin="0,0,15,0" Cursor="Hand" Click="BtnVerCarrito_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🛒 Carrito (" Foreground="#F8FAFC" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock x:Name="lblContadorCarrito" Text="0" Foreground="#38BDF8" FontWeight="Black" FontSize="12"/>
+                            <TextBlock Text=") - " Foreground="#F8FAFC" FontWeight="Bold" FontSize="12"/>
+                            <TextBlock x:Name="lblTotalHeader" Text="0,00 €" Foreground="#34D399" FontWeight="Black" FontSize="12"/>
+                        </StackPanel>
+                    </Button>
+
                     <TextBlock x:Name="lblUsuarioBienvenida" Text="mi perfil" Foreground="#94A3B8" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
 
                     <Border Width="34" Height="34" CornerRadius="17" Background="#1E293B" BorderBrush="#38BDF8" BorderThickness="1.5" Margin="0,0,12,0">
@@ -99,91 +111,73 @@
         </Border>
 
         <!-- MENÚ LATERAL -->
-        <Border DockPanel.Dock="Left" Width="180" Background="#111827" BorderBrush="#1F2937" BorderThickness="0,0,1,0" Padding="12,20">
+        <Border DockPanel.Dock="Left" Width="185" Background="#111827" BorderBrush="#1F2937" BorderThickness="0,0,1,0" Padding="12,20">
             <StackPanel>
                 <TextBlock Text="NAVEGACIÓN" Foreground="#475569" FontSize="10" FontWeight="Black" Margin="12,0,0,10"/>
-                <Button Content="🔥  Destacados" Style="{StaticResource SidebarBtnActive}"/>
-                <Button Content="🎮  Mis juegos" Style="{StaticResource SidebarBtn}"/>
-                <Button Content="⚙  Configuración" Style="{StaticResource SidebarBtn}"/>
+                <Button Content="🔥  Destacados" Style="{StaticResource SidebarBtnActive}" Click="BtnRecargarCatalogo_Click"/>
+                <Button Content="🔄  Recargar BD" Style="{StaticResource SidebarBtn}" Click="BtnRecargarCatalogo_Click"/>
+                <Button Content="🛒  Ver Carrito" Style="{StaticResource SidebarBtn}" Click="BtnVerCarrito_Click"/>
             </StackPanel>
         </Border>
 
-        <!-- ÁREA CENTRAL DE JUEGOS -->
-        <Border Background="#0B0F17" Padding="25">
-            <StackPanel>
-                <TextBlock Text="Catálogo Principal" Foreground="#F8FAFC" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
-                <TextBlock Text="Explora los títulos destacados de la plataforma" Foreground="#64748B" FontSize="12" Margin="0,0,0,20"/>
+        <!-- ÁREA CENTRAL DE JUEGOS + PANEL INTERFAZ NATURAL POR VOZ -->
+        <Grid Background="#0B0F17" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                <Border BorderBrush="#1F2937" BorderThickness="1" CornerRadius="16" Background="#111827" Padding="20">
-                    <WrapPanel Orientation="Horizontal">
+            <!-- Título y botón recargar -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="Catálogo Principal" Foreground="#F8FAFC" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Explora los títulos disponibles en MySQL o usa comandos de voz" Foreground="#64748B" FontSize="12"/>
+                </StackPanel>
+                <Button DockPanel.Dock="Right" Content="↻ Actualizar catálogo" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Background="#1E293B" Foreground="#38BDF8" BorderBrush="#334155" BorderThickness="1"
+                        Padding="12,6" FontWeight="Bold" FontSize="11" Cursor="Hand" Click="BtnRecargarCatalogo_Click"/>
+            </DockPanel>
 
-                        <Border Width="160" Height="210" Margin="10" CornerRadius="12" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" Cursor="Hand">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.3" Color="Black"/>
-                            </Border.Effect>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" CornerRadius="11,11,0,0" ClipToBounds="True">
-                                    <Image Source="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400" Stretch="UniformToFill"/>
-                                </Border>
-                                <Border Grid.Row="1" Background="#0F172A" CornerRadius="0,0,11,11" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock Text="Cyberpunk 2077" Foreground="#F8FAFC" FontWeight="Bold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Acción / RPG" Foreground="#38BDF8" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
+            <!-- PANEL INTERFAZ NATURAL (VOZ - System.Speech) -->
+            <Border Grid.Row="1" Background="#111827" BorderBrush="#1E3A8A" BorderThickness="1" CornerRadius="10" Padding="12" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                        <Border Width="160" Height="210" Margin="10" CornerRadius="12" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" Cursor="Hand">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.3" Color="Black"/>
-                            </Border.Effect>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" CornerRadius="11,11,0,0" ClipToBounds="True">
-                                    <Image Source="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400" Stretch="UniformToFill"/>
-                                </Border>
-                                <Border Grid.Row="1" Background="#0F172A" CornerRadius="0,0,11,11" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock Text="Elden Ring" Foreground="#F8FAFC" FontWeight="Bold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Fantasía Oscura" Foreground="#818CF8" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
+                    <Button x:Name="btnToggleVoz" Grid.Column="0" Content="🎙 Activar Voz"
+                            Background="#0284C7" Foreground="White" FontWeight="Bold" FontSize="12"
+                            Padding="12,6" BorderThickness="0" Cursor="Hand" Click="BtnToggleVoz_Click"/>
 
-                        <Border Width="160" Height="210" Margin="10" CornerRadius="12" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" Cursor="Hand">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.3" Color="Black"/>
-                            </Border.Effect>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" CornerRadius="11,11,0,0" ClipToBounds="True">
-                                    <Image Source="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400" Stretch="UniformToFill"/>
-                                </Border>
-                                <Border Grid.Row="1" Background="#0F172A" CornerRadius="0,0,11,11" Padding="12">
-                                    <StackPanel>
-                                        <TextBlock Text="Forza Horizon" Foreground="#F8FAFC" FontWeight="Bold" FontSize="13" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="Carreras" Foreground="#34D399" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="lblEstadoVoz" Text="Voz lista. Comandos: «añadir cyberpunk», «ver carrito», «vaciar carrito», «actualizar»"
+                                   Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="lblFeedbackVoz" Text="Esperando interacción por voz..."
+                                   Foreground="#38BDF8" FontSize="12" FontWeight="Bold" Margin="0,2,0,0"/>
+                    </StackPanel>
 
-                    </WrapPanel>
-                </Border>
-            </StackPanel>
-        </Border>
+                    <!-- Caja auxiliar para probar órdenes de voz sin micro o forzar casos de prueba -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBox x:Name="txtComandoVoz" Width="160" Height="28" VerticalContentAlignment="Center"
+                                 Background="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155" Padding="6,0"
+                                 ToolTip="Escribe un comando de voz (ej: añadir elden ring) y pulsa Probar"/>
+                        <Button Content="Hablar / Probar" Margin="6,0,0,0" Padding="10,5"
+                                Background="#1E293B" Foreground="#38BDF8" BorderBrush="#334155"
+                                FontWeight="Bold" FontSize="11" Cursor="Hand" Click="BtnSimularVoz_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- CONTENEDOR DINÁMICO DE TARJETAS DE JUEGO -->
+            <Border Grid.Row="2" BorderBrush="#1F2937" BorderThickness="1" CornerRadius="16" Background="#111827" Padding="15">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <WrapPanel x:Name="panelJuegos" Orientation="Horizontal"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
 
     </DockPanel>
 </Window>
